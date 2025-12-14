@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= pageTitle %></title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+/* 기존 스타일 유지 */
+.add-project-container { max-width: 800px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); }
+h1 { border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 30px; color: #343a40; }
+.form-control { margin-bottom: 20px; }
+.form-control label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+.form-control input[type="text"],
+.form-control input[type="date"],
+.form-control textarea,
+.form-control input[type="file"] {
+width: 100%;
+padding: 10px;
+border: 1px solid #ccc;
+border-radius: 4px;
+box-sizing: border-box;
+}
+.form-control textarea { resize: vertical; min-height: 100px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; }
+.btn-primary { background-color: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; transition: background-color 0.3s; }
+.btn-primary:hover { background-color: #0056b3; }
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; border: 1px solid #eee; padding: 10px; border-radius: 4px; }
+.checkbox-group input[type="checkbox"] { margin-right: 5px; }
+
+    #image-preview-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    .image-item {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        border: 3px solid transparent;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .image-item.main-image {
+        border-color: #007bff;
+        box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    }
+    .image-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .image-item .delete-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background-color: rgba(255, 0, 0, 0.7);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        cursor: pointer;
+        line-height: 1;
+        font-size: 14px;
+        text-align: center;
+    }
+    .image-item .main-radio {
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+    }
+    .image-counter {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    
+</style>
+
+
+</head>
+<body>
+<div class="add-project-container">
+<h1><%= pageTitle %></h1>
+
+    <!-- 플래시 메시지 출력 -->
+    <% if (messages.error && messages.error.length > 0) { %>
+        <div style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            <%= messages.error[0] %>
+        </div>
+    <% } %>
+    <% if (messages.success && messages.success.length > 0) { %>
+        <div style="background-color: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            <%= messages.success[0] %>
+        </div>
+    <% } %>
+    
+    <form 
+        action="<%= project.project_id ? '/admin/projects/edit/' + project.project_id : '/admin/projects/add' %>" 
+        method="POST" 
+        enctype="multipart/form-data"
+    >
+        <!-- 프로젝트 제목 -->
+        <div class="form-control">
+            <label for="title">프로젝트 제목</label>
+            <input type="text" id="title" name="title" value="<%= project.title %>" required>
+        </div>
+
+        <!-- 프로젝트 요약 -->
+        <div class="form-control">
+            <label for="summary">요약 (1~2줄)</label>
+            <textarea id="summary" name="summary" required><%= project.summary %></textarea>
+        </div>
+        
+        <!-- 프로젝트 설명 -->
+        <div class="form-control">
+            <label for="description">상세 설명</label>
+            <textarea id="description" name="description" required><%= project.description %></textarea>
+        </div>
+
+        <!-- 기간 -->
+        <div class="form-control" style="display: flex; gap: 20px;">
+            <div style="flex: 1;">
+                <label for="start_date">시작일</label>
+                <input type="date" id="start_date" name="start_date" value="<%= project.start_date %>" required>
+            </div>
+            <div style="flex: 1;">
+                <label for="end_date">완료일</label>
+                <input type="date" id="end_date" name="end_date" value="<%= project.end_date %>">
+            </div>
+        </div>
+
+        <!-- 팀 프로젝트 여부 -->
+        <div class="form-control">
+            <input type="checkbox" id="is_team" name="is_team" <%= project.is_team ? 'checked' : '' %>>
+            <label for="is_team" style="display: inline-block; font-weight: normal;">팀 프로젝트였습니다.</label>
+        </div>
+        
+        <!-- 역할 -->
+        <div class="form-control">
+            <label for="role">역할</label>
+            <input type="text" id="role" name="role" value="<%= project.role %>" placeholder="예: 프론트엔드 개발 100%" required>
+        </div>
+        
+        <!-- 데모 URL -->
+        <div class="form-control">
+            <label for="demo_url">데모 URL (선택)</label>
+            <input type="text" id="demo_url" name="demo_url" value="<%= project.demo_url %>" placeholder="http://demo.example.com">
+        </div>
+        
+        <!-- GitHub URL -->
+        <div class="form-control">
+            <label for="github_url">GitHub URL (선택)</label>
+            <input type="text" id="github_url" name="github_url" value="<%= project.github_url %>" placeholder="http://github.com/repo/project">
+        </div>
+
+        <!-- 기술 스택 -->
+        <div class="form-control">
+            <label>사용 기술 스택 선택</label>
+            <div class="checkbox-group">
+                <% skills.forEach(skill => { %>
+                    <label>
+                        <input 
+                            type="checkbox" 
+                            name="skills" 
+                            value="<%= skill.skill_id %>" 
+                            <%= selectedSkillIds.includes(skill.skill_id) ? 'checked' : '' %>
+                        >
+                        <%= skill.skill_name %>
+                    </label>
+                <% }); %>
+            </div>
+        </div>
+
+        <!-- 이미지 업로드 -->
+        <div class="form-control">
+            <label for="images">프로젝트 이미지 추가 (최대 5개)</label>
+            <input type="file" id="images" name="images" accept="image/*" multiple>
+            <p class="image-counter">현재 이미지 수: <span id="current-image-count">0</span>개 / 최대 5개</p>
+            <p style="font-size: 0.8rem; color: gray;">추가할 이미지를 선택하거나, 아래 기존 이미지에서 메인 이미지를 설정하고 삭제할 수 있습니다.</p>
+        </div>
+
+        <!-- 이미지 미리보기 및 관리 -->
+        <div class="form-control">
+            <label>이미지 미리보기 및 관리</label>
+            <div id="image-preview-container">
+                <% project.images.forEach(image => { %>
+                    <div class="image-item <%= image.is_main ? 'main-image' : '' %>" data-image-id="<%= image.image_id %>">
+                        <img src="<%= image.image_url %>" alt="Project Image">
+                        <button type="button" class="delete-btn" data-image-id="<%= image.image_id %>">&times;</button>
+                        <input 
+                            type="radio" 
+                            name="main_image_id" 
+                            class="main-radio" 
+                            value="<%= image.image_id %>"
+                            <%= image.is_main ? 'checked' : '' %>
+                        >
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+        
+        <!--삭제된 이미지 ID와 정렬 순서 저장-->
+        <% if (project.project_id) { %>
+            <input type="hidden" name="deleted_image_ids" id="deleted-image-ids" value="">
+            <input type="hidden" name="existing_images_order" id="existing-images-order" value="<%= project.images.map(img => img.image_id).join(',') %>">
+        <% } %>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                <%= project.project_id ? '프로젝트 수정 완료' : '프로젝트 추가' %>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const MAX_TOTAL_IMAGES = 5;
+    
+    // 정렬 순서 및 삭제 목록 업데이트
+    const existingImagesOrderInput = document.getElementById('existing-images-order');
+    const deletedImageIdsInput = document.getElementById('deleted-image-ids');
+    const imagePreviewContainer = document.getElementById('image-preview-container');
+    
+    let deletedImageIds = deletedImageIdsInput ? deletedImageIdsInput.value.split(',').filter(id => id !== "") : [];
+    let existingImagesOrder = existingImagesOrderInput ? existingImagesOrderInput.value.split(',').filter(id => id !== "") : [];
+
+    // 현재 이미지 개수를 계산하여 표시
+    function updateImageCount() {
+        const total = imagePreviewContainer.querySelectorAll('.image-item').length;
+        document.getElementById('current-image-count').textContent = total;
+        return total;
+    }
+
+    document.addEventListener('DOMContentLoaded', updateImageCount);
+
+
+    // 이미지 삭제 처리 (기존 이미지와 새로 추가된 이미지 모두 처리)
+    imagePreviewContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('delete-btn')) {
+            e.preventDefault();
+            
+            const imageItem = e.target.closest('.image-item');
+            const imageId = imageItem.dataset.imageId;
+            
+            imageItem.remove();
+            
+            // 기존 이미지였다면 삭제 목록에 추가
+            if (imageId) {
+                deletedImageIds.push(imageId);
+                deletedImageIdsInput.value = deletedImageIds.join(',');
+                
+                // 정렬 순서에서도 제거
+                existingImagesOrder = existingImagesOrder.filter(id => id !== imageId);
+                existingImagesOrderInput.value = existingImagesOrder.join(',');
+            }
+            // 이미지 카운트 업데이트
+            updateImageCount();
+            const mainRadio = document.querySelector('input[name="main_image_id"]:checked');
+            if (mainRadio && mainRadio.value === imageId) {
+                mainRadio.checked = false;
+            }
+        }
+    });
+
+
+    // 파일 미리보기
+    document.getElementById('images').addEventListener('change', function(e) {
+        const files = e.target.files;
+        
+        if (!files) return;
+
+        const currentTotal = imagePreviewContainer.querySelectorAll('.image-item').length;
+        if (currentTotal + files.length > MAX_TOTAL_IMAGES) {
+            alert(`최대 이미지 개수(${MAX_TOTAL_IMAGES}개)를 초과할 수 없습니다. (${currentTotal}개 이미지가 있으며, ${files.length}개를 추가하려 합니다.)`);
+            e.target.value = '';
+            return;
+        }
+
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const item = document.createElement('div');
+                item.classList.add('image-item');
+                item.innerHTML = `
+                    <img src="${event.target.result}" alt="New Project Image">
+                    <!-- 새 이미지에는 삭제 버튼을 비활성화 (서버 처리의 복잡성 때문에) -->
+                    <button type="button" class="delete-btn" disabled style="opacity: 0.5;">&times;</button>
+                    <!-- 새 이미지에도 메인 이미지 설정 가능하도록 라디오 버튼 추가 (value는 임시로 -1 또는 고유값 사용 가능하나, 여기서는 서버에서 새로 부여하므로 value 비워둠) -->
+                    <input type="radio" name="main_image_id" class="main-radio" value="" data-new-image="true">
+                `;
+                imagePreviewContainer.appendChild(item);
+                updateImageCount();
+
+                const existingMain = document.querySelector('input[name="main_image_id"]:checked');
+                if (!existingMain) {
+                    item.classList.add('main-image');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+    
+    // 대표 이미지 라디오 버튼 클릭 시 border 업데이트
+    document.addEventListener('change', function(e) {
+        if (e.target.name === 'main_image_id' && e.target.type === 'radio') {
+            document.querySelectorAll('.image-item.main-image').forEach(el => el.classList.remove('main-image'));
+
+            e.target.closest('.image-item').classList.add('main-image');
+            
+            if (existingImagesOrderInput) {
+                if (e.target.value) {
+                     document.querySelector('#main_image_id_final').value = e.target.value;
+                }
+            }
+        }
+    });
+
+    // 초기 로드 시 대표 이미지 border 설정
+    const initialMainImage = document.querySelector('input[name="main_image_id"]:checked');
+    if (initialMainImage) {
+        initialMainImage.closest('.image-item').classList.add('main-image');
+    }
+    
+    // 폼 제출 시 최종 이미지 개수 확인
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const total = updateImageCount();
+        if (total === 0) {
+            // 기존 이미지를 모두 지우고 새 이미지를 추가하지 않은 경우
+            alert('최소한 하나의 프로젝트 이미지는 필요합니다.');
+            e.preventDefault();
+            return;
+        }
+        if (total > MAX_TOTAL_IMAGES) {
+            alert(`최대 이미지 개수(${MAX_TOTAL_IMAGES}개)를 초과합니다. (${total}개)`);
+            e.preventDefault();
+            return;
+        }
+        
+        //  최종 정렬 순서 업데이트
+        if (existingImagesOrderInput) {
+            const currentOrder = Array.from(imagePreviewContainer.querySelectorAll('.image-item'))
+                .map(item => item.dataset.imageId)
+                .filter(id => id !== undefined); 
+            existingImagesOrderInput.value = currentOrder.join(',');
+        }
+    });
+</script>
+
+
+</body>
+</html>

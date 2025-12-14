@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개인 포트폴리오 웹사이트 - <%= project.title %> 상세</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #4CAF50;
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --font-family: 'Inter', sans-serif;
+            --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-medium: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: var(--font-family);
+            color: var(--text-color);
+            background-color: #f4f7f9;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        .project-details {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .header-content {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        h3 {
+            color: #6c757d;
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .meta-info span {
+            margin: 0 10px;
+            padding: 5px 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+        }
+
+        .detail-card {
+            background-color: #fff;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-light);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .detail-card h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            border-bottom: 2px dotted #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .skills-used {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag-detail {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .link-group a {
+            display: inline-block;
+            margin-right: 15px;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .link-group a:first-child {
+            background-color: var(--secondary-color);
+        }
+
+        .link-group a:first-child:hover {
+            background-color: #449d48;
+        }
+
+        .link-group a:last-child {
+            background-color: #6c757d;
+        }
+
+        .link-group a:last-child:hover {
+            background-color: #5a6268;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            text-align: center;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #0056b3;
+        }
+
+        .slideshow-container {
+            max-width: 800px;
+            position: relative;
+            margin: auto;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            background-color: #000;
+        }
+
+        .project-slide {
+            display: none;
+            width: 100%;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .project-slide img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            max-height: 500px;
+        }
+
+        .prev,
+        .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+
+        .prev:hover,
+        .next:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .dots-container {
+            text-align: center;
+            padding: 10px;
+            background-color: #fff;
+            border-top: 1px solid #eee;
+        }
+
+        .dot {
+            cursor: pointer;
+            height: 15px;
+            width: 15px;
+            margin: 0 2px;
+            background-color: #bbb;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.6s ease;
+        }
+
+        .active,
+        .dot:hover {
+            background-color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .project-details {
+                margin: 0 10px;
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .meta-info span {
+                margin-top: 5px;
+            }
+
+            .link-group a {
+                display: block;
+                margin: 10px 0;
+                text-align: center;
+            }
+
+            .prev,
+            .next {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="project-details">
+        <% const formattedDate=(date)=>{if(date){const d=new Date(date);if(!isNaN(d)){return
+            d.toISOString().split('T')[0];}return date;}return '진행 중';}; %><div class="header-content">
+                <h1>
+                    <%= project.title %>
+                </h1>
+                <h3>
+                    <%= project.summary || '프로젝트 요약 정보가 없습니다.' %>
+                </h3>
+                <div class="meta-info"><span>
+                        <%= project.is_team ? '팀 프로젝트' : '개인 프로젝트' %>
+                    </span><span>역할: <%= project.role || 'N/A' %></span><span>기간: <%= formattedDate(project.start_date)
+                            %> ~ <%= formattedDate(project.end_date) %></span></div>
+                <div class="link-group" style="margin-top: 20px;">
+                    <% if (project.demo_url) { %><a href="<%= project.demo_url %>" target="_blank">데모 보기</a>
+                        <% } %>
+                            <% if (project.github_url) { %><a href="<%= project.github_url %>" target="_blank">💻
+                                    GitHub</a>
+                                <% } %>
+                </div>
+            </div>
+            <% if (project.images && project.images.length> 0) { %><div class="detail-card"
+                    style="border-left: 5px solid #ffc107;">
+                    <h2>프로젝트 스크린샷</h2>
+                    <div class="slideshow-container">
+                        <% project.images.forEach((image, index)=> {const isMain=image.is_main===1; %><div
+                                class="project-slide fade"><img src="<%= image.image_url %>" style="width: 100%;"
+                                    alt="<%= project.title %> 스크린샷 (<%= isMain ? '대표' : '보조' %>)"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/800x450/cccccc/000000?text=이미지+오류';">
+                            </div>
+                            <% }); %><a class="prev" onclick="plusSlides(-1)">&#10094;</a><a class="next"
+                                    onclick="plusSlides(1)">&#10095;</a>
+                    </div>
+                    <div class="dots-container">
+                        <% project.images.forEach((image, index)=> { %><span class="dot"
+                                onclick="currentSlide(<%= index + 1 %>)"></span>
+                            <% }); %>
+                    </div>
+                </div>
+                <% } %>
+                    <div class="detail-card">
+                        <h2>상세 설명</h2>
+                        <p style="white-space: pre-wrap;">
+                            <%= project.description || '상세 설명이 준비되지 않았습니다.' %>
+                        </p>
+                    </div>
+                    <div class="detail-card">
+                        <h2>사용 기술</h2>
+                        <div class="skills-used">
+                            <% if (project.used_skills && typeof project.used_skills==='string' )
+                                {project.used_skills.split(',').forEach(skill=> { %><span class="skill-tag-detail">
+                                    <%= skill.trim() %>
+                                </span>
+                                <% });} else { %>
+                                    <p>사용된 기술 정보가 없습니다.</p>
+                                    <% } %>
+                        </div>
+                    </div><a href="/" class="back-link">← 포트폴리오 메인으로 돌아가기</a>
+    </section>
+<script>
+    let slideIndex = 1;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (document.getElementsByClassName("project-slide").length > 0) {
+            showSlides(slideIndex);
+        }
+    });
+
+    function plusSlides(n) {
+        showSlides(slideIndex += n);
+    }
+
+    function currentSlide(n) {
+        showSlides(slideIndex = n);
+    }
+
+    function showSlides(n) {
+        let i;
+        let slides = document.getElementsByClassName("project-slide");
+        let dots = document.getElementsByClassName("dot");
+
+        if (slides.length === 0) return;
+
+        if (n > slides.length) {
+            slideIndex = 1
+        }
+        if (n < 1) {
+            slideIndex = slides.length
+        }
+
+        for (i = 0; i < slides.length; i++) {
+            slides[i].style.display = "none";
+        }
+
+        for (i = 0; i < dots.length; i++) {
+            dots[i].className = dots[i].className.replace(" active", "");
+        }
+        slides[slideIndex - 1].style.display = "block";
+        dots[slideIndex - 1].className += " active";
+    }
+</script>
+</body>
+
+</html>

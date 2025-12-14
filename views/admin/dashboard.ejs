@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= pageTitle %></title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* 커스텀 스타일 및 폰트 */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap');
+
+    body {
+        font-family: 'Noto Sans KR', 'Inter', sans-serif;
+        background-color: #f4f7f9;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    /* 플래시 메시지 스타일 강화 */
+    .flash-message { 
+        padding: 1rem; 
+        margin-bottom: 1rem; 
+        border-radius: 0.5rem; 
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .flash-message-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .flash-message-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    
+    /* 관리 섹션 스타일 */
+    .admin-section {
+        background-color: #ffffff;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    /* 스킬 섹션 박스 스타일 */
+    .skill-tag {
+        background-color: #e5e7eb;
+        color: #4b5563;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .project-grid {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    /* 프로젝트 항목 스타일 */
+    .project-item {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+</style>
+</head>
+<body class="p-8">
+
+    <div class="container">
+        <h1 class="text-3xl font-bold mb-6 text-gray-800 border-b-2 border-indigo-500 pb-2"><%= pageTitle %></h1>
+        
+        <% if (messages.error && messages.error.length > 0) { %>
+            <% messages.error.forEach(msg => { %>
+                <div class="flash-message flash-message-error">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <%= msg %>
+                </div>
+            <% }); %>
+        <% } %>
+        <% if (messages.success && messages.success.length > 0) { %>
+            <% messages.success.forEach(msg => { %>
+                <div class="flash-message flash-message-success">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <%= msg %>
+                </div>
+            <% }); %>
+        <% } %>
+
+
+        <div class="admin-section">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-indigo-600">프로젝트 관리</h2>
+                <a href="/admin/projects/add" 
+                   class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition duration-150 ease-in-out flex items-center gap-1">
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                       <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                   </svg>
+                    새 프로젝트 추가
+                </a>
+            </div>
+            
+            <div class="project-grid">
+                <% if (projects && projects.length > 0) { %>
+                    <% projects.forEach(project => { %>
+                        <div class="project-item p-4 border rounded-lg shadow-sm">
+                            <div>
+                                <h3 class="text-xl font-bold mb-2 text-gray-800"><%= project.title %></h3>
+                                <p class="text-gray-600 mb-2"><%= project.summary %></p>
+                                <p class="text-sm text-gray-500">완료일: <%= project.end_date || '진행 중' %></p>
+                                <p class="text-sm text-gray-500">기술 스택: <%= project.used_skills || 'N/A' %></p>
+                            </div>
+
+                            <div class="mt-3 flex gap-2">
+                                <a href="/admin/projects/edit/<%= project.project_id %>"
+                                   class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none">
+                                    수정
+                                </a>
+                                
+                                <form action="/admin/projects/delete" method="POST" onsubmit="return confirm('정말로 <%= project.title %> 프로젝트를 삭제하시겠습니까? 관련 이미지와 기술 스택 연결 정보도 모두 삭제됩니다.');">
+                                    <input type="hidden" name="project_id" value="<%= project.project_id %>">
+                                    <button type="submit" 
+                                            class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none">
+                                        삭제
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p class="text-gray-500 col-span-full">등록된 프로젝트가 없습니다. 위의 '새 프로젝트 추가' 버튼을 눌러 시작하세요.</p>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h2 class="text-2xl font-semibold text-indigo-600 mb-4">기술 스택 관리</h2>
+            
+            <h3 class="text-xl font-medium mb-3 text-gray-700">등록된 스택 (<%= skills ? skills.length : 0 %>개)</h3>
+            <div class="flex flex-wrap gap-3 mb-6">
+                <% if (skills && skills.length > 0) { %>
+                    <% skills.forEach(skill => { %>
+                        <div class="skill-tag">
+                            <%= skill.skill_name %> (<%= skill.category %>)
+                            <form action="/admin/skills/delete" method="POST" onsubmit="return confirm('기술 스택 [<%= skill.skill_name %>]을(를) 정말로 삭제하시겠습니까? 이 기술을 사용하는 프로젝트와의 연결 정보도 모두 삭제됩니다.');">
+                                <input type="hidden" name="skill_id" value="<%= skill.skill_id %>">
+                                <button type="submit" class="text-gray-500 hover:text-red-600 p-1 -m-1 focus:outline-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                                        <path d="M216,48H40a8,8,0,0,0,0,16h8v144a16,16,0,0,1-16,16H24a8,8,0,0,0,0-16H216a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16H216a16,16,0,0,1-16-16V64h8a8,8,0,0,0,0-16ZM96,176a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Z"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p class="text-gray-500">등록된 기술 스택이 없습니다. 아래 폼을 이용해 추가해 주세요.</p>
+                <% } %>
+            </div>
+
+            <h3 class="text-xl font-medium mb-3 text-gray-700 border-t pt-4">➕ 새 스택 추가</h3>
+            <form action="/admin/skills/add" method="POST" class="flex flex-wrap gap-4 items-end">
+                <div class="flex flex-col w-full sm:w-1/3">
+                    <label for="skill_name" class="font-medium text-gray-700 mb-1">기술 이름</label>
+                    <input type="text" id="skill_name" name="skill_name" required placeholder="예: Node.js"
+                           class="border border-gray-300 p-2 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="flex flex-col w-full sm:w-1/3">
+                    <label for="category" class="font-medium text-gray-700 mb-1">카테고리</label>
+                    <input type="text" id="category" name="category" required placeholder="예: Backend"
+                           class="border border-gray-300 p-2 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <button type="submit" 
+                        class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition duration-150 ease-in-out">
+                    기술 스택 추가
+                </button>
+            </form>
+        </div>
+
+    </div>
+</body>
+</html>

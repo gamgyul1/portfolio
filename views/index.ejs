@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= user.name %> | 개발자 포트폴리오
+    </title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .project-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-content {
+            padding: 15px;
+        }
+
+        .project-content h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav><a href="#about">소개</a><a href="#skills">기술</a><a href="#projects">프로젝트</a><a href="#contact">연락처</a>
+            </nav>
+        </div>
+    </header>
+    <section id="about" class="section-padding">
+        <div class="container">
+            <h1 class="main-title">안녕하세요, <%= user.name %>입니다.</h1>
+            <p class="introduction-text">
+                <%= user.introduction %>
+            </p>
+        </div>
+    </section>
+    <section id="skills" style="text-align: center;">
+        <h2>🚀 기술 스택</h2>
+        <div class="skills-group-grid">
+            <% Object.keys(skills).forEach(category=> { %><div class="skill-category">
+                    <h3>
+                        <%= category %>
+                    </h3>
+                    <div class="skill-list">
+                        <% skills[category].forEach(skill=> { %><span class="skill-tag">
+                                <%= skill.skill_name %>
+                            </span>
+                            <% }); %>
+                    </div>
+                </div>
+                <% }); %>
+        </div>
+    </section>
+    <section id="projects" style="text-align: center; padding-top: 50px; padding-bottom: 50px;">
+        <div class="container">
+            <h2>💻 프로젝트</h2>
+            <div class="project-grid">
+                <% projects.forEach(project=> { %><a href="/projects/<%= project.project_id %>" class="project-card">
+                        <div class="project-content">
+                            <h3>
+                                <%= project.title %>
+                            </h3>
+                            <p class="summary">
+                                <%= project.summary %>
+                            </p>
+                            <p class="skills"><strong>기술 스택:</strong>
+                                <%= project.used_skills || 'N/A' %>
+                            </p>
+                            <p class="project-date">완료일: <%= project.end_date? (project.end_date.toISOString ?
+                                    project.end_date.toISOString().split('T')[0] :project.end_date) : '진행 중' %>
+                            </p>
+                        </div>
+                    </a>
+                    <% }); %>
+            </div>
+        </div>
+    </section>
+    <section id="contact">
+        <div class="container">
+            <h2>📞 연락처</h2>
+            <p>저의 포트폴리오를 봐주셔서 감사합니다.</p>
+            <p>Email: <a href="mailto:<%= user.email %>">
+                    <%= user.email %>
+                </a></p>
+            <p>GitHub: <a href="<%= user.github_url %>" target="_blank">바로가기</a></p>
+            <p>Call: <%= user.phone || '별도 문의' %>
+            </p>
+        </div>
+    </section>
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 <%= user.name %> Portfolio. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
